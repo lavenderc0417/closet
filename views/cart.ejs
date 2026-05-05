@@ -1,0 +1,66 @@
+<%- include('partials/header') %>
+
+<section class="container cart-page">
+  <h1>Your Cart</h1>
+
+  <% if (items.length === 0) { %>
+    <div class="empty-state">
+      <p>Your cart is empty</p>
+      <a href="/" class="btn btn-primary">Browse Items</a>
+    </div>
+  <% } else { %>
+    <div class="cart-layout">
+      <div class="cart-items">
+        <% items.forEach(item => { %>
+          <div class="cart-item">
+            <div class="cart-item-image">
+              <% if (item.image) { %>
+                <img src="/uploads/<%= item.image %>" alt="<%= item.name %>">
+              <% } else { %>
+                <div class="no-image small">No Photo</div>
+              <% } %>
+            </div>
+            <div class="cart-item-info">
+              <a href="/item/<%= item.id %>" class="cart-item-name"><%= item.name %></a>
+              <p class="cart-item-price">$<%= item.price.toFixed(2) %></p>
+            </div>
+            <form action="/cart/remove" method="POST">
+              <input type="hidden" name="itemId" value="<%= item.id %>">
+              <button type="submit" class="btn btn-remove">&times;</button>
+            </form>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="cart-summary">
+        <h3>Order Summary</h3>
+        <div class="summary-row">
+          <span>Subtotal (<%= items.length %> item<%= items.length > 1 ? 's' : '' %>)</span>
+          <span>$<%= subtotal.toFixed(2) %></span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery</span>
+          <span>
+            <% if (freeDelivery) { %>
+              <span class="free-delivery">FREE</span>
+            <% } else { %>
+              $5.00 <span class="delivery-note">(free with 3+ items)</span>
+            <% } %>
+          </span>
+        </div>
+        <div class="summary-row">
+          <span>Pickup</span>
+          <span class="free-delivery">FREE</span>
+        </div>
+        <hr>
+        <div class="summary-row total">
+          <span>Estimated Total</span>
+          <span>$<%= subtotal.toFixed(2) %> &ndash; $<%= (subtotal + (freeDelivery ? 0 : 5)).toFixed(2) %></span>
+        </div>
+        <a href="/checkout" class="btn btn-primary btn-lg btn-block">Checkout</a>
+      </div>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,91 @@
+<%- include('partials/header') %>
+
+<section class="container checkout-page">
+  <a href="/cart" class="back-link">&larr; Back to Cart</a>
+  <h1>Checkout</h1>
+
+  <div class="checkout-layout">
+    <form action="/checkout" method="POST" class="checkout-form" id="checkoutForm">
+      <div class="form-group">
+        <label for="customerName">Your Name</label>
+        <input type="text" id="customerName" name="customerName" required placeholder="Full name">
+      </div>
+
+      <div class="form-group">
+        <label for="customerPhone">Phone Number</label>
+        <input type="tel" id="customerPhone" name="customerPhone" required placeholder="(555) 123-4567">
+      </div>
+
+      <div class="form-group">
+        <label>How would you like to receive your order?</label>
+        <div class="delivery-options">
+          <label class="delivery-option">
+            <input type="radio" name="deliveryMethod" value="pickup" checked>
+            <div class="delivery-option-content">
+              <span class="delivery-option-title">Pickup</span>
+              <span class="delivery-option-price">Free</span>
+            </div>
+          </label>
+          <label class="delivery-option">
+            <input type="radio" name="deliveryMethod" value="delivery">
+            <div class="delivery-option-content">
+              <span class="delivery-option-title">Delivery</span>
+              <span class="delivery-option-price">
+                <% if (freeDelivery) { %>
+                  Free (3+ items)
+                <% } else { %>
+                  $5.00
+                <% } %>
+              </span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group" id="addressGroup" style="display:none">
+        <label for="deliveryAddress">Delivery Address</label>
+        <textarea id="deliveryAddress" name="deliveryAddress" rows="3" placeholder="Street address, city, zip"></textarea>
+      </div>
+
+      <div class="checkout-total">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>$<%= subtotal.toFixed(2) %></span>
+        </div>
+        <div class="summary-row" id="deliveryFeeRow" style="display:none">
+          <span>Delivery</span>
+          <span id="deliveryFeeAmount">
+            <% if (freeDelivery) { %>Free<% } else { %>$5.00<% } %>
+          </span>
+        </div>
+        <hr>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="orderTotal">$<%= subtotal.toFixed(2) %></span>
+        </div>
+      </div>
+
+      <input type="hidden" id="subtotalValue" value="<%= subtotal %>">
+      <input type="hidden" id="freeDeliveryValue" value="<%= freeDelivery %>">
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Place Order</button>
+    </form>
+
+    <div class="checkout-items">
+      <h3>Your Items</h3>
+      <% items.forEach(item => { %>
+        <div class="checkout-item">
+          <% if (item.image) { %>
+            <img src="/uploads/<%= item.image %>" alt="<%= item.name %>">
+          <% } %>
+          <div>
+            <p class="checkout-item-name"><%= item.name %></p>
+            <p class="checkout-item-price">$<%= item.price.toFixed(2) %></p>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

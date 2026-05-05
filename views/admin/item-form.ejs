@@ -1,0 +1,58 @@
+<%- include('../partials/header') %>
+
+<section class="container admin-page">
+  <a href="/admin" class="back-link">&larr; Back to Dashboard</a>
+  <h1><%= item ? 'Edit Item' : 'Add New Item' %></h1>
+
+  <form action="<%= item ? '/admin/items/' + item.id : '/admin/items' %>" method="POST" enctype="multipart/form-data" class="item-form">
+    <div class="form-group">
+      <label for="name">Name *</label>
+      <input type="text" id="name" name="name" required value="<%= item ? item.name : '' %>" placeholder="e.g. Floral Summer Dress">
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="4" placeholder="Describe the item — size, condition, material..."><%= item ? item.description || '' : '' %></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="price">Your Price ($) *</label>
+        <input type="number" id="price" name="price" required step="0.01" min="0" value="<%= item ? item.price : '' %>" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label for="original_price">Original Retail Price ($)</label>
+        <input type="number" id="original_price" name="original_price" step="0.01" min="0" value="<%= item && item.original_price ? item.original_price : '' %>" placeholder="0.00">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="category">Category</label>
+        <input type="text" id="category" name="category" value="<%= item ? item.category || '' : '' %>" placeholder="e.g. Dresses, Tops, Accessories">
+      </div>
+      <div class="form-group">
+        <label for="original_url">Original Product Link</label>
+        <input type="text" id="original_url" name="original_url" value="<%= item && item.original_url ? item.original_url : '' %>" placeholder="https://...">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="images">Photos</label>
+      <% if (item && item.images && item.images.length > 0) { %>
+        <div class="current-images">
+          <% item.images.forEach(img => { %>
+            <img src="/uploads/<%= img.filename %>" alt="Current photo">
+          <% }) %>
+        </div>
+        <p class="image-note">Upload new photos to replace all existing ones</p>
+      <% } %>
+      <input type="file" id="images" name="images" accept="image/*" multiple>
+      <p class="image-note">Select multiple photos. First photo will be the cover image.</p>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg"><%= item ? 'Save Changes' : 'Add Item' %></button>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>

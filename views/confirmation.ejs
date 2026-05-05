@@ -1,0 +1,85 @@
+<%- include('partials/header') %>
+
+<section class="container confirmation-page">
+  <div class="confirmation-card">
+    <div class="confirmation-icon">&#10003;</div>
+    <h1>Order Placed!</h1>
+    <p class="confirmation-subtitle">Thank you, <%= order.customer_name %>! Your order #<%= order.id %> has been received.</p>
+
+    <div class="payment-section">
+      <h2>Send Payment</h2>
+      <p class="payment-total">Total: <strong>$<%= order.total.toFixed(2) %></strong></p>
+      <p>Please send payment using one of the methods below:</p>
+
+      <div class="payment-methods">
+        <% if (settings.venmo) { %>
+          <div class="payment-method">
+            <span class="payment-label">Venmo</span>
+            <span class="payment-handle"><%= settings.venmo %></span>
+          </div>
+        <% } %>
+        <% if (settings.zelle) { %>
+          <div class="payment-method">
+            <span class="payment-label">Zelle</span>
+            <span class="payment-handle"><%= settings.zelle %></span>
+          </div>
+        <% } %>
+        <% if (settings.cashapp) { %>
+          <div class="payment-method">
+            <span class="payment-label">CashApp</span>
+            <span class="payment-handle"><%= settings.cashapp %></span>
+          </div>
+        <% } %>
+        <% if (!settings.venmo && !settings.zelle && !settings.cashapp) { %>
+          <p class="payment-note">Payment details coming soon! The seller will reach out to you.</p>
+        <% } %>
+      </div>
+
+      <p class="payment-note">Include your order number <strong>#<%= order.id %></strong> in the payment note.</p>
+    </div>
+
+    <div class="order-details">
+      <h3>Order Details</h3>
+      <div class="detail-row">
+        <span>Delivery Method</span>
+        <span><%= order.delivery_method === 'pickup' ? 'Pickup' : 'Delivery' %></span>
+      </div>
+      <% if (order.delivery_method === 'delivery' && order.delivery_address) { %>
+        <div class="detail-row">
+          <span>Address</span>
+          <span><%= order.delivery_address %></span>
+        </div>
+      <% } %>
+      <div class="detail-row">
+        <span>Phone</span>
+        <span><%= order.customer_phone %></span>
+      </div>
+      <hr>
+      <% order.items.forEach(item => { %>
+        <div class="detail-row">
+          <span><%= item.name %></span>
+          <span>$<%= item.price.toFixed(2) %></span>
+        </div>
+      <% }) %>
+      <hr>
+      <div class="detail-row">
+        <span>Subtotal</span>
+        <span>$<%= order.subtotal.toFixed(2) %></span>
+      </div>
+      <% if (order.delivery_fee > 0) { %>
+        <div class="detail-row">
+          <span>Delivery Fee</span>
+          <span>$<%= order.delivery_fee.toFixed(2) %></span>
+        </div>
+      <% } %>
+      <div class="detail-row total">
+        <span>Total</span>
+        <span>$<%= order.total.toFixed(2) %></span>
+      </div>
+    </div>
+
+    <a href="/" class="btn btn-primary">Continue Shopping</a>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

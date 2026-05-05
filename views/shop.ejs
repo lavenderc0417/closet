@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+
+<section class="shop-section">
+  <div class="shop-container">
+    <% if (categories.length > 0) { %>
+      <div class="filter-bar">
+        <button class="filter-pill active" data-filter="all">All</button>
+        <% categories.forEach(cat => { %>
+          <button class="filter-pill" data-filter="<%= cat %>"><%= cat %></button>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <% if (items.length === 0) { %>
+      <div class="empty-state">
+        <p>New pieces coming soon! Check back later.</p>
+      </div>
+    <% } else { %>
+      <div class="product-grid">
+        <% items.forEach(item => { %>
+          <div class="product-card <%= item.sold ? 'is-sold' : '' %>" data-category="<%= item.category || '' %>">
+            <div class="product-image-wrap">
+              <a href="/item/<%= item.id %>" class="product-image-link">
+                <% if (item.image) { %>
+                  <img src="/uploads/<%= item.image %>" alt="<%= item.name %>" loading="lazy">
+                <% } else { %>
+                  <div class="no-image">No Photo</div>
+                <% } %>
+              </a>
+              <% if (item.sold) { %>
+                <div class="sold-overlay"><span>SOLD</span></div>
+              <% } else { %>
+                <div class="card-hover-overlay">
+                  <form action="/cart/add" method="POST">
+                    <input type="hidden" name="itemId" value="<%= item.id %>">
+                    <button type="submit" class="btn-cart-overlay">Add to Cart</button>
+                  </form>
+                </div>
+              <% } %>
+            </div>
+            <div class="product-meta">
+              <% if (item.original_url) { %>
+                <a href="<%= item.original_url %>" target="_blank" rel="noopener noreferrer" class="product-name has-link"><%= item.name %></a>
+              <% } else { %>
+                <a href="/item/<%= item.id %>" class="product-name"><%= item.name %></a>
+              <% } %>
+              <span class="product-prices">
+                <% if (item.original_price) { %>
+                  <span class="original-price">$<%= item.original_price.toFixed(2) %></span>
+                <% } %>
+                <span class="product-price">$<%= item.price.toFixed(2) %></span>
+              </span>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

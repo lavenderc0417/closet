@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+
+<section class="container admin-page">
+  <a href="/admin" class="back-link">&larr; Back to Dashboard</a>
+  <h1>Order #<%= order.id %></h1>
+
+  <div class="order-detail-grid">
+    <div class="order-info-card">
+      <h3>Customer</h3>
+      <p><strong><%= order.customer_name %></strong></p>
+      <p><%= order.customer_phone %></p>
+      <% if (order.delivery_method === 'delivery' && order.delivery_address) { %>
+        <p class="delivery-address"><%= order.delivery_address %></p>
+      <% } %>
+    </div>
+
+    <div class="order-info-card">
+      <h3>Order Info</h3>
+      <p>Method: <strong><%= order.delivery_method === 'pickup' ? 'Pickup' : 'Delivery' %></strong></p>
+      <p>Placed: <strong><%= new Date(order.created_at).toLocaleString() %></strong></p>
+      <p>Status:
+        <span class="status-badge <%= order.status %>"><%= order.status %></span>
+      </p>
+
+      <form action="/admin/orders/<%= order.id %>/status" method="POST" class="status-form">
+        <select name="status">
+          <option value="pending" <%= order.status === 'pending' ? 'selected' : '' %>>Pending</option>
+          <option value="paid" <%= order.status === 'paid' ? 'selected' : '' %>>Paid</option>
+          <option value="fulfilled" <%= order.status === 'fulfilled' ? 'selected' : '' %>>Fulfilled</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-small">Update</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="order-items-section">
+    <h3>Items</h3>
+    <% order.items.forEach(item => { %>
+      <div class="order-item-row">
+        <% if (item.image) { %>
+          <img src="/uploads/<%= item.image %>" alt="" class="admin-thumb">
+        <% } %>
+        <span><%= item.name %></span>
+        <span>$<%= item.price.toFixed(2) %></span>
+      </div>
+    <% }) %>
+    <hr>
+    <div class="order-totals">
+      <div class="detail-row">
+        <span>Subtotal</span>
+        <span>$<%= order.subtotal.toFixed(2) %></span>
+      </div>
+      <% if (order.delivery_fee > 0) { %>
+        <div class="detail-row">
+          <span>Delivery Fee</span>
+          <span>$<%= order.delivery_fee.toFixed(2) %></span>
+        </div>
+      <% } %>
+      <div class="detail-row total">
+        <span>Total</span>
+        <span>$<%= order.total.toFixed(2) %></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

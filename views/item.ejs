@@ -1,0 +1,73 @@
+<%- include('partials/header') %>
+
+<section class="container item-detail">
+  <a href="/" class="back-link">&larr; Back to Shop</a>
+
+  <div class="item-detail-grid">
+    <div class="item-gallery">
+      <% const images = item.images && item.images.length > 0 ? item.images : (item.image ? [{ filename: item.image }] : []); %>
+      <% if (images.length > 0) { %>
+        <div class="gallery-main">
+          <% if (images.length > 1) { %>
+            <button class="gallery-arrow gallery-prev" aria-label="Previous">&lsaquo;</button>
+            <button class="gallery-arrow gallery-next" aria-label="Next">&rsaquo;</button>
+          <% } %>
+          <img id="galleryMainImg" src="/uploads/<%= images[0].filename %>" alt="<%= item.name %>">
+          <% if (images.length > 1) { %>
+            <div class="gallery-counter">
+              <span id="galleryIndex">1</span> / <%= images.length %>
+            </div>
+          <% } %>
+        </div>
+        <% if (images.length > 1) { %>
+          <div class="gallery-thumbs">
+            <% images.forEach((img, i) => { %>
+              <button class="gallery-thumb <%= i === 0 ? 'active' : '' %>" data-src="/uploads/<%= img.filename %>" data-index="<%= i %>">
+                <img src="/uploads/<%= img.filename %>" alt="Photo <%= i + 1 %>">
+              </button>
+            <% }) %>
+          </div>
+        <% } %>
+      <% } else { %>
+        <div class="no-image large">No Photo</div>
+      <% } %>
+    </div>
+
+    <div class="item-detail-info">
+      <% if (item.category) { %>
+        <span class="product-category"><%= item.category %></span>
+      <% } %>
+      <h1><%= item.name %></h1>
+      <div class="item-price-row">
+        <% if (item.original_price) { %>
+          <span class="original-price-lg">$<%= item.original_price.toFixed(2) %></span>
+        <% } %>
+        <span class="item-price">$<%= item.price.toFixed(2) %></span>
+      </div>
+
+      <% if (item.original_url) { %>
+        <a href="<%= item.original_url %>" target="_blank" rel="noopener noreferrer" class="product-link">View original listing &rarr;</a>
+      <% } %>
+
+      <% if (item.description) { %>
+        <p class="item-description"><%= item.description %></p>
+      <% } %>
+
+      <% if (item.sold) { %>
+        <div class="sold-badge-large">SOLD</div>
+      <% } else { %>
+        <form action="/cart/add" method="POST">
+          <input type="hidden" name="itemId" value="<%= item.id %>">
+          <button type="submit" class="btn btn-primary btn-lg">Add to Cart</button>
+        </form>
+      <% } %>
+
+      <div class="item-details-extra">
+        <p>One-of-a-kind piece</p>
+        <p>Pickup available (free) &bull; Delivery $5 (free with 3+ items)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

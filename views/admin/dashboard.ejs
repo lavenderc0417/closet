@@ -1,0 +1,151 @@
+<%- include('../partials/header') %>
+
+<section class="container admin-page">
+  <div class="admin-header">
+    <h1>Dashboard</h1>
+    <div class="admin-actions">
+      <a href="/admin/items/new" class="btn btn-primary">+ Add Item</a>
+      <a href="/admin/logout" class="btn btn-outline">Log Out</a>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-number"><%= stats.availableItems %></span>
+      <span class="stat-label">Available</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number"><%= stats.soldItems %></span>
+      <span class="stat-label">Sold</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number"><%= stats.totalOrders %></span>
+      <span class="stat-label">Orders</span>
+    </div>
+    <div class="stat-card accent">
+      <span class="stat-number"><%= stats.pendingOrders %></span>
+      <span class="stat-label">Pending</span>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="admin-section">
+    <h2>Payment Settings</h2>
+    <form action="/admin/settings" method="POST" class="settings-form">
+      <div class="settings-grid">
+        <div class="form-group">
+          <label for="venmo">Venmo</label>
+          <input type="text" id="venmo" name="venmo" value="<%= settings.venmo || '' %>" placeholder="@your-venmo">
+        </div>
+        <div class="form-group">
+          <label for="zelle">Zelle</label>
+          <input type="text" id="zelle" name="zelle" value="<%= settings.zelle || '' %>" placeholder="email or phone">
+        </div>
+        <div class="form-group">
+          <label for="cashapp">CashApp</label>
+          <input type="text" id="cashapp" name="cashapp" value="<%= settings.cashapp || '' %>" placeholder="$your-cashapp">
+        </div>
+        <div class="form-group">
+          <label for="shop_tagline">Shop Tagline</label>
+          <input type="text" id="shop_tagline" name="shop_tagline" value="<%= settings.shop_tagline || '' %>" placeholder="Your shop's tagline">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Settings</button>
+    </form>
+  </div>
+
+  <!-- Items -->
+  <div class="admin-section">
+    <h2>Items (<%= items.length %>)</h2>
+    <% if (items.length === 0) { %>
+      <div class="empty-state">
+        <p>No items yet. <a href="/admin/items/new">Add your first item</a></p>
+      </div>
+    <% } else { %>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Name</th>
+              <th>Price</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% items.forEach(item => { %>
+              <tr>
+                <td>
+                  <% if (item.image) { %>
+                    <img src="/uploads/<%= item.image %>" alt="" class="admin-thumb">
+                  <% } else { %>
+                    <div class="admin-thumb-empty">-</div>
+                  <% } %>
+                </td>
+                <td><%= item.name %></td>
+                <td>$<%= item.price.toFixed(2) %></td>
+                <td><%= item.category || '-' %></td>
+                <td>
+                  <span class="status-badge <%= item.sold ? 'sold' : 'available' %>">
+                    <%= item.sold ? 'Sold' : 'Available' %>
+                  </span>
+                </td>
+                <td class="action-cell">
+                  <a href="/admin/items/<%= item.id %>/edit" class="btn btn-small btn-edit">Edit</a>
+                  <form action="/admin/items/<%= item.id %>/delete" method="POST" class="inline-form delete-form">
+                    <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Orders -->
+  <div class="admin-section">
+    <h2>Orders (<%= orders.length %>)</h2>
+    <% if (orders.length === 0) { %>
+      <div class="empty-state">
+        <p>No orders yet.</p>
+      </div>
+    <% } else { %>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Customer</th>
+              <th>Total</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% orders.forEach(order => { %>
+              <tr>
+                <td><%= order.id %></td>
+                <td><%= order.customer_name %></td>
+                <td>$<%= order.total.toFixed(2) %></td>
+                <td><%= order.delivery_method %></td>
+                <td>
+                  <span class="status-badge <%= order.status %>"><%= order.status %></span>
+                </td>
+                <td><%= new Date(order.created_at).toLocaleDateString() %></td>
+                <td><a href="/admin/orders/<%= order.id %>" class="btn btn-small">View</a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
